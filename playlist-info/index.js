@@ -7,6 +7,7 @@
  *   2. Fetch playlist metadata + all track items via Spotify.
  *   3. Fetch audio analysis for each track via SoundNet (RapidAPI).
  *   4. Merge, aggregate, and print report.
+ *   5. Write summary JSON to disk for use by generateSunoPrompt.js.
  *
  * Usage:
  *   cp .env.example .env   # fill in your credentials
@@ -15,6 +16,8 @@
  */
 
 import "dotenv/config";
+import fs from "fs";
+import path from "path";
 import { launchPkceFlow } from "./authServer.js";
 import { exchangeCodeForTokens, refreshAccessToken } from "./pkce.js";
 import { fetchPlaylistMeta, fetchAllPlaylistItems } from "./spotifyClient.js";
@@ -51,7 +54,7 @@ const getConfig = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Token management (unchanged from before)
+// Token management
 // ---------------------------------------------------------------------------
 
 const getValidAccessToken = async ({ clientId, redirectUri, port }) => {
@@ -95,6 +98,8 @@ const getValidAccessToken = async ({ clientId, redirectUri, port }) => {
 // Main pipeline
 // ---------------------------------------------------------------------------
 
+const SUMMARY_PATH = path.resolve(process.cwd(), "playlist-summary.json");
+
 const main = async () => {
   const config = getConfig();
   const { playlistId, rapidApiKey } = config;
@@ -118,7 +123,7 @@ const main = async () => {
     process.exit(1);
   }
 
-  // 4. Audio analysis via SoundNet (uses track name + artist, not Spotify IDs)
+  // 4. Audio analysis via SoundNet
   console.log("🔬 Fetching audio analysis from SoundNet…");
   const analyses = await fetchAnalysesForTracks(tracks, rapidApiKey);
   const found = analyses.filter(Boolean).length;
@@ -129,8 +134,14 @@ const main = async () => {
   const summary = aggregatePlaylist(mergedData);
   const skipped = tracks.length - mergedData.length;
 
-  // 6. Report
+  // 6. Print report
   printReport(meta, summary, skipped);
+
+  // 7. Write summary JSON for generateSunoPrompt.js
+  const output = { meta: { name: meta.name, owner: meta.owner?.display_name }, summary };
+  fs.writeFileSync(SUMMARY_PATH, JSON.stringify(output, null, 2));
+  console.log(`💾 Summary saved to ${SUMMARY_PATH}`);
+  console.log(`   Run "node src/generateSunoPrompt.js" to create a Suno prompt.\n`);
 };
 
 main().catch((err) => {

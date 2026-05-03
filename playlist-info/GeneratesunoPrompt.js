@@ -43,7 +43,7 @@ import {
 // Load summary JSON
 // ---------------------------------------------------------------------------
 
-const DEFAULT_SUMMARY_PATH = path.resolve(process.cwd(), "playlist-summary.json");
+const DEFAULT_SUMMARY_PATH = path.resolve(process.cwd(), "playlist-info/playlist-summary.json");
 
 /**
  * Load and validate the playlist summary written by index.js.

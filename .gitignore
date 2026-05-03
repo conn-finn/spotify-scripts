@@ -4,6 +4,7 @@ __pycache__/
 .cache
 judgingTracksByTheirAlbumCover.html
 
+playlist-info/playlist-summary.json
 .spotify_tokens.json
 .env
 
