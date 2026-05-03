@@ -1,4 +1,10 @@
 personalSpotifyInfo.py
 __pycache__/
 .cache-conn-finn
+.cache
 judgingTracksByTheirAlbumCover.html
+
+.spotify_tokens.json
+.env
+
+node_modules/

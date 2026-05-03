@@ -25,11 +25,13 @@ OLDEST_SONG_THRESHOLD = 4
 def get_token():
     return util.prompt_for_user_token(username, scope, client_id = spotipy_client_id, client_secret = spotipy_client_secret, redirect_uri = spotipy_redirect_url)
 
-try:
-    token = get_token()
-except:
-    os.remove(f".cache-{username}")
-    token = get_token()
+# try:
+#     token = get_token()
+# except:
+#     os.remove(f".cache-{username}")
+#     token = get_token()
+
+token = get_token()
 
 def main():
     if token:
